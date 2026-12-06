@@ -1,11 +1,33 @@
 ---
 import Base from '../../layouts/Base.astro';
+
+const appSchema = JSON.stringify({
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Seller Net Proceeds Calculator",
+  "description": "Calculate how much you walk away with after selling your home: sale price minus commission, closing costs and mortgage payoff. US, Canada, Australia, UK, Germany.",
+  "applicationCategory": "FinanceApplication",
+  "operatingSystem": "Any",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+});
+const faqSchema = JSON.stringify({
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    { "@type": "Question", "name": "How much will I make selling my house?", "acceptedAnswer": { "@type": "Answer", "text": "Your net proceeds equal the sale price minus agent commission (typically 5–6% in the US), seller closing costs (typically 1–3%), and your remaining mortgage payoff. On a $450,000 sale with a $280,000 mortgage, sellers commonly net around $135,000–$145,000 before taxes." } },
+    { "@type": "Question", "name": "What costs do sellers pay at closing?", "acceptedAnswer": { "@type": "Answer", "text": "Typical US seller costs: agent commission, transfer/stamp taxes, title fees, attorney fees (in attorney states), prorated property taxes and HOA dues, and any agreed buyer credits. Together with commission this usually totals 6–9% of the sale price." } },
+    { "@type": "Question", "name": "Is home equity the same as net proceeds?", "acceptedAnswer": { "@type": "Answer", "text": "No. Equity is sale price minus mortgage balance. Net proceeds are what actually hits your bank account: equity minus commission, closing costs and any repairs or credits. Net proceeds are always lower than equity." } },
+    { "@type": "Question", "name": "When do I get the money after selling my house?", "acceptedAnswer": { "@type": "Answer", "text": "In the US, funds are disbursed by the title or escrow company after closing and recording — typically the same day in dry-closing states or within 1–3 business days. Wire transfer is standard for amounts of this size." } }
+  ]
+});
 ---
 <Base
   title="Seller Net Proceeds Calculator — How Much Will I Make Selling My Home?"
   description="Calculate exactly how much money you'll walk away with after commission, closing costs, and mortgage payoff. Supports USA, Canada, Australia, UK, Germany."
   canonicalUrl="https://commission-calc.com/seller-net/"
 >
+  <script type="application/ld+json" set:html={appSchema} />
+  <script type="application/ld+json" set:html={faqSchema} />
   <div class="max-w-3xl mx-auto">
     <h1 class="text-3xl font-bold mb-2 text-center">Seller Net Proceeds Calculator</h1>
     <p class="text-gray-500 dark:text-gray-400 text-center mb-6">How much will I make selling my home? Enter your details for a complete breakdown.</p>
@@ -100,8 +122,25 @@ import Base from '../../layouts/Base.astro';
       <h3>Mortgage Payoff</h3>
       <p>Your current outstanding mortgage balance. Check your most recent statement — the payoff amount may differ slightly due to accrued interest at closing.</p>
       <h3>What's Not Included</h3>
-      <p>Capital gains tax (if applicable), moving costs, pre-sale repairs, and staging costs. Consult a tax advisor for your specific situation.</p>
+      <p>Capital gains tax (if applicable), moving costs, pre-sale repairs, and staging costs. Consult a tax advisor for your specific situation — and see our <a href="/capital-gains-home-sale/">capital gains home sale calculator</a> for the tax side.</p>
+
+      <h2>Seller Net Proceeds FAQ</h2>
+      <h3>How much will I make selling my house?</h3>
+      <p>Net proceeds = sale price − commission (5–6% US typical) − seller closing costs (1–3%) − mortgage payoff. On a $450,000 sale with $280,000 left on the mortgage, most sellers net roughly $135,000–$145,000 before taxes. Run your exact numbers in the calculator above.</p>
+      <h3>Is equity the same as net proceeds?</h3>
+      <p>No — equity is price minus mortgage; net proceeds subtract commission and closing costs on top. Net proceeds are always lower than equity, which surprises many first-time sellers at the closing table.</p>
+      <h3>When do I actually get the money?</h3>
+      <p>After closing and recording, the title or escrow company wires your proceeds — same day to 3 business days in most US states.</p>
     </div>
+
+    <section class="mt-10 bg-indigo-50 dark:bg-indigo-950 border border-indigo-100 dark:border-indigo-800 rounded-2xl p-6">
+      <h2 class="text-xl font-bold mb-2 text-gray-900 dark:text-gray-100">Selling? Make the listing worth more</h2>
+      <p class="text-gray-700 dark:text-gray-300 mb-4 text-sm">Your net depends on the sale price — and the sale price depends on the listing. RealtyCopilot tools help agents and sellers present properties better: investment math today, AI listing tools rolling out now.</p>
+      <div class="flex flex-wrap gap-3">
+        <a href="https://realtycopilot.app/" class="inline-block bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-lg px-4 py-2 text-sm transition">RealtyCopilot tools →</a>
+        <a href="https://listing-description-gen.com/" class="inline-block border border-indigo-300 dark:border-indigo-700 text-indigo-700 dark:text-indigo-300 font-semibold rounded-lg px-4 py-2 text-sm hover:bg-indigo-100 dark:hover:bg-indigo-900 transition">AI listing description →</a>
+      </div>
+    </section>
   </div>
 
   <script>
