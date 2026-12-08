@@ -165,6 +165,13 @@ const faqSchema = JSON.stringify({
       <p>No. Since August 2024, sellers in {stateName} are no longer required to offer buyer agent compensation through the MLS. Many still do to attract buyers, but it's now fully negotiable.</p>
     </div>
 
+    {data.slug === 'oklahoma-city-ok' && (
+      <p class="mt-6 text-sm text-gray-600 dark:text-gray-400">
+        Thinking about a discount broker? See the real math on
+        <a href="/low-commission-realtor/oklahoma-city/" class="text-indigo-600 dark:text-indigo-400 underline">1% commission realtors in Oklahoma City</a>.
+      </p>
+    )}
+
     <NearbyCities state={state} stateSlug={data.stateSlug} currentSlug={data.slug} />
 
     <div class="mt-10 p-6 bg-indigo-50 rounded-xl border border-indigo-100">
