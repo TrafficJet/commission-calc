@@ -1,0 +1,150 @@
+---
+import Base from '../../layouts/Base.astro';
+const YEAR = new Date().getFullYear();
+const medianPrice = 220000; // OKC median, matches /commission/oklahoma-city-ok/ data
+const canonicalUrl = 'https://commission-calc.com/low-commission-realtor/oklahoma-city/';
+
+function fmt(n: number) { return '$' + n.toLocaleString('en-US'); }
+
+// Scenarios on the median OKC home
+const scenarios = [
+  { label: 'Traditional full-service (5.5% total)', listing: 2.75, buyer: 2.75 },
+  { label: 'Discount broker (1.5% listing + 2.5% buyer)', listing: 1.5, buyer: 2.5 },
+  { label: '"1%" listing deal (1% listing + 2.5% buyer)', listing: 1.0, buyer: 2.5 },
+  { label: 'Flat-fee MLS + no buyer offer', listing: 0.23, buyer: 0 },
+];
+const rows = scenarios.map(s => {
+  const total = Math.round(medianPrice * (s.listing + s.buyer) / 100);
+  return { ...s, total, net: medianPrice - total };
+});
+const traditional = rows[0].total;
+
+const faq = [
+  {
+    q: 'Do 1% commission realtors really exist in Oklahoma City?',
+    a: `Yes — but read the fine print. "1%" almost always refers to the listing side only. You will usually still offer the buyer's agent 2–3% to stay competitive in the OKC market, so your true total cost lands around 3–4%, not 1%. That is still roughly ${fmt(rows[0].total - rows[2].total)} less than a traditional 5.5% commission on a median ${fmt(medianPrice)} home.`,
+  },
+  {
+    q: 'How much can I save with a low-commission realtor in Oklahoma City?',
+    a: `On the median Oklahoma City home price of ${fmt(medianPrice)}, a traditional 5.5% commission costs about ${fmt(traditional)}. A 1% listing arrangement with a 2.5% buyer offer costs about ${fmt(rows[2].total)} — saving you roughly ${fmt(traditional - rows[2].total)}.`,
+  },
+  {
+    q: 'What do discount brokers cut to offer lower rates?',
+    a: 'Typically: fewer in-person services, digital-first communication, less custom marketing, and busier agents handling more listings at once. Pricing strategy, MLS exposure, photos, and contract handling are usually still included. Ask specifically about negotiation support and showing coordination before signing.',
+  },
+  {
+    q: 'Is commission negotiable with a regular OKC realtor?',
+    a: 'Always. Since the August 2024 NAR settlement, all commissions are explicitly negotiable and buyer-agent compensation can no longer be advertised through the MLS. Agents compete for well-priced listings — on higher-priced homes in Edmond, Nichols Hills, or downtown OKC, many full-service agents will accept 2–2.25% on the listing side if you ask.',
+  },
+  {
+    q: 'Do low-commission options work in Midwest City, Edmond, and Norman too?',
+    a: 'Yes. Discount brokerages and flat-fee MLS services covering the Oklahoma City metro almost always include Midwest City, Del City, Edmond, Moore, Norman, and Yukon. The same math applies — savings scale with your sale price.',
+  },
+];
+
+const schemaJson = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'FAQPage',
+      mainEntity: faq.map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+    },
+  ],
+});
+---
+<Base
+  title={`1% Commission Realtors in Oklahoma City (${YEAR}): Real Math & Savings`}
+  description={`Do 1 percent commission realtors exist in OKC? What "1%" really costs on a ${fmt(medianPrice)} home, how discount brokers work, and how much you actually save vs 5.5%.`}
+  canonicalUrl={canonicalUrl}
+>
+  <script type="application/ld+json" set:html={schemaJson} />
+
+  <div class="max-w-3xl mx-auto">
+    <h1 class="text-3xl font-bold mb-3">1% Commission Realtors in Oklahoma City: What You Actually Pay</h1>
+    <p class="text-gray-500 dark:text-gray-400 mb-8">Updated for {YEAR} · Median OKC sale price {fmt(medianPrice)} · Covers OKC metro: Midwest City, Edmond, Moore, Norman, Yukon</p>
+
+    <div class="prose prose-gray dark:prose-invert max-w-none">
+      <p><strong>Short answer:</strong> yes, 1% listing commissions are real and available in the Oklahoma City market — but "1%" covers only the listing agent's side. Unless you also skip offering buyer-agent compensation (risky in a market where most buyers use agents), your true total cost is usually <strong>3–4%</strong>, not 1%. On OKC's median {fmt(medianPrice)} home, that still saves you around {fmt(traditional - rows[2].total)} versus a traditional 5.5% commission.</p>
+    </div>
+
+    <!-- Savings table -->
+    <div class="mt-8 overflow-x-auto">
+      <table class="w-full text-sm border border-gray-200 dark:border-gray-700 rounded-xl overflow-hidden">
+        <thead class="bg-gray-100 dark:bg-gray-800 text-left">
+          <tr>
+            <th class="px-4 py-3">Option</th>
+            <th class="px-4 py-3 text-right">Total fees</th>
+            <th class="px-4 py-3 text-right">You keep</th>
+            <th class="px-4 py-3 text-right">Saved vs 5.5%</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r, i) => (
+            <tr class={i % 2 ? 'bg-gray-50 dark:bg-gray-900' : ''}>
+              <td class="px-4 py-3">{r.label}</td>
+              <td class="px-4 py-3 text-right font-semibold">{fmt(r.total)}</td>
+              <td class="px-4 py-3 text-right">{fmt(r.net)}</td>
+              <td class="px-4 py-3 text-right text-green-700 dark:text-green-400 font-semibold">{i === 0 ? '—' : fmt(traditional - r.total)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p class="text-xs text-gray-400 mt-2">Numbers use the median Oklahoma City sale price of {fmt(medianPrice)}. Flat-fee MLS row assumes a ~$500 package and no buyer-agent offer.</p>
+    </div>
+
+    <!-- Interactive -->
+    <div class="mt-10 bg-gray-50 dark:bg-gray-900 rounded-2xl p-6 border border-gray-200 dark:border-gray-700">
+      <h2 class="text-lg font-semibold mb-4 text-gray-800 dark:text-gray-200">Your savings on your price</h2>
+      <div class="flex flex-col sm:flex-row gap-4 items-start sm:items-end">
+        <div class="flex-1 w-full">
+          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Your expected sale price ($)</label>
+          <input type="number" id="salePrice" value="220000" min="0" step="5000"
+            class="w-full border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 bg-white dark:bg-gray-800 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div class="flex-1 w-full bg-indigo-600 text-white rounded-xl px-5 py-3">
+          <p class="text-indigo-200 text-xs">Savings with a 1% listing deal</p>
+          <p id="saveOut" class="text-2xl font-extrabold">$4,400</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-10 prose prose-gray dark:prose-invert max-w-none">
+      <h2>How "1% commission" actually works</h2>
+      <p>Low-commission arrangements in the OKC metro come in three flavors:</p>
+      <ul>
+        <li><strong>Discount brokerages (1–1.5% listing fee).</strong> National and regional brokerages that advertise a 1% or 1.5% listing fee, usually with minimum fees of $3,000–$5,000 — which matters in OKC, where many homes sell below $250,000. On a $150,000 Midwest City home, a $3,000 minimum is effectively 2%.</li>
+        <li><strong>Negotiating a full-service agent down.</strong> Commissions are fully negotiable since the 2024 NAR settlement. On well-priced listings, many OKC agents accept 2–2.25% on the listing side — often the best value if you want full service.</li>
+        <li><strong>Flat-fee MLS ($300–$600).</strong> You pay a fixed fee for MLS exposure and handle showings, negotiation, and paperwork yourself. Biggest savings, biggest workload — and Oklahoma contract law still applies, so many FSBO sellers hire a real estate attorney for closing.</li>
+      </ul>
+      <h2>The buyer-agent side is where sellers get surprised</h2>
+      <p>Even with a 1% listing fee, most OKC sellers still offer the buyer's agent 2–3%. You are no longer required to — buyer compensation can't be advertised in the MLS since August 2024 — but agents representing buyers still steer toward homes where their fee is covered. In a median-priced market like Oklahoma City, most discount-broker sellers offer 2.5% to keep showings coming. That's why the honest math says "1%" ≈ 3.5% total.</p>
+      <h2>When a 1% realtor makes sense in OKC — and when it doesn't</h2>
+      <p><strong>Good fit:</strong> homes above ~$200,000 (minimum fees stop hurting), turnkey properties in hot areas (Edmond, Deer Creek, Nichols Hills), sellers comfortable with digital-first service.</p>
+      <p><strong>Poor fit:</strong> homes under ~$150,000 where minimum fees erase the discount, unique or hard-to-price properties, sellers who want heavy in-person support, estates and relocations that need extra handling.</p>
+      <h2>Run your exact numbers</h2>
+      <p>Use our <a href="/commission/oklahoma-city-ok/">Oklahoma City commission calculator</a> for the full breakdown on your price, or the <a href="/seller-net/">seller net sheet</a> to see what you'll walk away with after all closing costs — not just commission. Statewide rates are on the <a href="/state/oklahoma/">Oklahoma commission page</a>.</p>
+
+      <h2>FAQ</h2>
+      {faq.map(f => (
+        <>
+          <h3>{f.q}</h3>
+          <p>{f.a}</p>
+        </>
+      ))}
+    </div>
+  </div>
+
+  <script is:inline>
+    (function() {
+      var el = document.getElementById('salePrice');
+      var out = document.getElementById('saveOut');
+      function upd2() {
+        var p = +el.value || 0;
+        var save = Math.round(p * (0.055 - 0.035));
+        out.textContent = '$' + save.toLocaleString('en-US');
+      }
+      el.addEventListener('input', upd2);
+      upd2();
+    })();
+  </script>
+</Base>

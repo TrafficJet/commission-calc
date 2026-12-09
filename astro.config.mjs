@@ -13,7 +13,7 @@ const REAL_ROOT_PAGES = new Set([
     'agent-net-pay-calculator', 'blog', 'brrrr-calculator', 'capital-gains-home-sale',
     'closing-costs', 'commission', 'commission-calculator-2026', 'contact', 'disclosure',
     'fsbo-vs-agent-calculator', 'home-affordability-calculator', 'ibuyer-offer-calculator',
-    'kw-cap-calculator', 'mortgage-calculator', 'privacy', 'rent-vs-buy-calculator',
+    'kw-cap-calculator', 'low-commission-realtor', 'mortgage-calculator', 'piti-calculator', 'privacy', 'rent-vs-buy-calculator',
     'rental-property-calculator', 'seller-net', 'state', 'terms',
   ]);
 
