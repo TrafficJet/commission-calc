@@ -62,67 +62,67 @@ const faqSchema = JSON.stringify({
 
   <div class="max-w-3xl mx-auto">
 
-    <nav class="text-sm text-gray-400 mb-6 flex items-center gap-2 flex-wrap">
+    <nav class="text-sm text-gray-500 dark:text-gray-400 mb-6 flex items-center gap-2 flex-wrap">
       <a href="/" class="hover:text-indigo-600">Calculator</a>
       <span>›</span>
       <a href="/commission/" class="hover:text-indigo-600">Cities</a>
       <span>›</span>
-      <span class="text-gray-600">{stateName}</span>
+      <span class="text-gray-600 dark:text-gray-400">{stateName}</span>
     </nav>
 
     <h1 class="text-3xl font-bold mb-2">{stateName} Real Estate Commission Calculator</h1>
-    <p class="text-gray-500 mb-8">
+    <p class="text-gray-500 dark:text-gray-400 mb-8">
       State average: <strong>{avgCommission}%</strong> commission ·
       Median home: <strong>{fmt(medianPrice)}</strong> ·
       {cityCount} cities tracked · Updated {YEAR}
     </p>
 
-    <div class="bg-gray-50 rounded-2xl p-8 border border-gray-200 mb-10">
-      <h2 class="text-lg font-semibold mb-4 text-gray-800">Calculate Your {stateName} Commission</h2>
+    <div class="bg-gray-50 dark:bg-gray-900 rounded-2xl p-8 border border-gray-200 dark:border-gray-700 mb-10">
+      <h2 class="text-lg font-semibold mb-4 text-gray-800 dark:text-gray-100">Calculate Your {stateName} Commission</h2>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
         <div>
-          <label class="block text-sm font-medium text-gray-700 mb-1">Sale Price ($)</label>
+          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Sale Price ($)</label>
           <input type="number" id="salePrice" value={medianPrice} min="0" step="5000"
-            class="w-full border border-gray-300 rounded-lg px-4 py-2 text-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            class="bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 w-full border border-gray-300 dark:border-gray-600 rounded-lg px-4 py-2 text-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
         </div>
         <div>
-          <label class="block text-sm font-medium text-gray-700 mb-1">Total Commission Rate (%)</label>
+          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Total Commission Rate (%)</label>
           <input type="number" id="commissionRate" value={avgCommission} min="0" max="10" step="0.1"
-            class="w-full border border-gray-300 rounded-lg px-4 py-2 text-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            class="bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 w-full border border-gray-300 dark:border-gray-600 rounded-lg px-4 py-2 text-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
         </div>
         <div>
-          <label class="block text-sm font-medium text-gray-700 mb-1">Buyer's Agent Split (%)</label>
+          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Buyer's Agent Split (%)</label>
           <input type="number" id="buyerSplit" value="50" min="0" max="100" step="1"
-            class="w-full border border-gray-300 rounded-lg px-4 py-2 text-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            class="bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 w-full border border-gray-300 dark:border-gray-600 rounded-lg px-4 py-2 text-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
         </div>
         <div>
-          <label class="block text-sm font-medium text-gray-700 mb-1">Agent/Broker Split (%)</label>
+          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Agent/Broker Split (%)</label>
           <input type="number" id="agentBrokerSplit" value="70" min="0" max="100" step="1"
-            class="w-full border border-gray-300 rounded-lg px-4 py-2 text-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            class="bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 w-full border border-gray-300 dark:border-gray-600 rounded-lg px-4 py-2 text-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
         </div>
       </div>
 
       <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-6">
-        <div class="bg-white rounded-xl p-4 text-center border border-gray-100">
-          <p class="text-xs text-gray-500 mb-1">Total Commission</p>
-          <p id="totalComm" class="text-xl font-bold text-indigo-700">{fmt(totalComm)}</p>
+        <div class="bg-white dark:bg-gray-900 rounded-xl p-4 text-center border border-gray-100 dark:border-gray-800">
+          <p class="text-xs text-gray-500 dark:text-gray-400 mb-1">Total Commission</p>
+          <p id="totalComm" class="text-xl font-bold text-indigo-700 dark:text-indigo-400">{fmt(totalComm)}</p>
         </div>
-        <div class="bg-white rounded-xl p-4 text-center border border-gray-100">
-          <p class="text-xs text-gray-500 mb-1">Listing Agent Gets</p>
-          <p id="listingAgent" class="text-xl font-bold text-green-600">{fmt(listingAgent)}</p>
+        <div class="bg-white dark:bg-gray-900 rounded-xl p-4 text-center border border-gray-100 dark:border-gray-800">
+          <p class="text-xs text-gray-500 dark:text-gray-400 mb-1">Listing Agent Gets</p>
+          <p id="listingAgent" class="text-xl font-bold text-green-600 dark:text-green-400">{fmt(listingAgent)}</p>
         </div>
-        <div class="bg-white rounded-xl p-4 text-center border border-gray-100">
-          <p class="text-xs text-gray-500 mb-1">Buyer's Agent Gets</p>
-          <p id="buyerAgent" class="text-xl font-bold text-green-600">{fmt(buyerAgent)}</p>
+        <div class="bg-white dark:bg-gray-900 rounded-xl p-4 text-center border border-gray-100 dark:border-gray-800">
+          <p class="text-xs text-gray-500 dark:text-gray-400 mb-1">Buyer's Agent Gets</p>
+          <p id="buyerAgent" class="text-xl font-bold text-green-600 dark:text-green-400">{fmt(buyerAgent)}</p>
         </div>
-        <div class="bg-white rounded-xl p-4 text-center border border-gray-100">
-          <p class="text-xs text-gray-500 mb-1">Seller's Net</p>
-          <p id="sellerNet" class="text-xl font-bold text-gray-700">{fmt(sellerNet)}</p>
+        <div class="bg-white dark:bg-gray-900 rounded-xl p-4 text-center border border-gray-100 dark:border-gray-800">
+          <p class="text-xs text-gray-500 dark:text-gray-400 mb-1">Seller's Net</p>
+          <p id="sellerNet" class="text-xl font-bold text-gray-700 dark:text-gray-300">{fmt(sellerNet)}</p>
         </div>
       </div>
     </div>
 
-    <div class="mt-4 mb-10 prose prose-lg max-w-none">
+    <div class="mt-4 mb-10 prose dark:prose-invert prose-lg max-w-none">
       <h2>Real Estate Commission Rates in {stateName} ({YEAR})</h2>
       <p>
         The average total real estate commission in <strong>{stateName}</strong> is <strong>{avgCommission}%</strong>,
@@ -165,35 +165,35 @@ const faqSchema = JSON.stringify({
     {topCities.length > 0 && (
       <section class="mb-10">
         <h2 class="text-xl font-bold mb-4">Commission Rates by City in {stateName}</h2>
-        <div class="overflow-x-auto rounded-xl border border-gray-200">
+        <div class="overflow-x-auto rounded-xl border border-gray-200 dark:border-gray-700">
           <table class="w-full text-sm">
             <thead>
-              <tr class="bg-gray-50 border-b border-gray-200">
-                <th class="text-left px-4 py-3 font-semibold text-gray-600">City</th>
-                <th class="text-right px-3 py-3 font-semibold text-gray-600">Median Price</th>
-                <th class="text-right px-3 py-3 font-semibold text-gray-600">Avg Rate</th>
-                <th class="text-right px-3 py-3 font-semibold text-gray-600">Total Fees</th>
-                <th class="text-center px-3 py-3 font-semibold text-gray-600">Calculator</th>
+              <tr class="bg-gray-50 dark:bg-gray-900 border-b border-gray-200 dark:border-gray-700">
+                <th class="text-left px-4 py-3 font-semibold text-gray-600 dark:text-gray-400">City</th>
+                <th class="text-right px-3 py-3 font-semibold text-gray-600 dark:text-gray-400">Median Price</th>
+                <th class="text-right px-3 py-3 font-semibold text-gray-600 dark:text-gray-400">Avg Rate</th>
+                <th class="text-right px-3 py-3 font-semibold text-gray-600 dark:text-gray-400">Total Fees</th>
+                <th class="text-center px-3 py-3 font-semibold text-gray-600 dark:text-gray-400">Calculator</th>
               </tr>
             </thead>
             <tbody>
               {topCities.map((c, i) => (
-                <tr class={`border-b border-gray-100 ${i % 2 === 0 ? 'bg-white' : 'bg-gray-50'}`}>
-                  <td class="px-4 py-3 font-medium text-gray-900">{c.city}</td>
-                  <td class="px-3 py-3 text-right text-gray-700">{fmt(c.medianPrice)}</td>
-                  <td class="px-3 py-3 text-right text-gray-700">{c.avgCommission}%</td>
-                  <td class="px-3 py-3 text-right font-medium text-indigo-700">{fmt(Math.round(c.medianPrice * c.avgCommission / 100))}</td>
+                <tr class={`border-b border-gray-100 dark:border-gray-800 ${i % 2 === 0 ? 'bg-white dark:bg-gray-900' : 'bg-gray-50 dark:bg-gray-900'}`}>
+                  <td class="px-4 py-3 font-medium text-gray-900 dark:text-gray-100">{c.city}</td>
+                  <td class="px-3 py-3 text-right text-gray-700 dark:text-gray-300">{fmt(c.medianPrice)}</td>
+                  <td class="px-3 py-3 text-right text-gray-700 dark:text-gray-300">{c.avgCommission}%</td>
+                  <td class="px-3 py-3 text-right font-medium text-indigo-700 dark:text-indigo-400">{fmt(Math.round(c.medianPrice * c.avgCommission / 100))}</td>
                   <td class="px-3 py-3 text-center">
-                    <a href={`/commission/${c.slug}/`} class="text-xs text-indigo-600 hover:underline font-medium">Calculate →</a>
+                    <a href={`/commission/${c.slug}/`} class="text-xs text-indigo-600 dark:text-indigo-400 hover:underline font-medium">Calculate →</a>
                   </td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
-        <p class="text-xs text-gray-400 mt-2">
+        <p class="text-xs text-gray-500 dark:text-gray-400 mt-2">
           Showing top {topCities.length} cities.
-          <a href="/commission/" class="text-indigo-600 hover:underline">View all cities →</a>
+          <a href="/commission/" class="text-indigo-600 dark:text-indigo-400 hover:underline">View all cities →</a>
         </p>
       </section>
     )}
@@ -202,22 +202,22 @@ const faqSchema = JSON.stringify({
       <h2 class="text-xl font-bold mb-5">Frequently Asked Questions</h2>
       <div class="space-y-4">
         {faq.map(item => (
-          <div class="border border-gray-200 rounded-xl p-5">
-            <h3 class="font-semibold text-gray-900 mb-2">{item.q}</h3>
-            <p class="text-sm text-gray-600 leading-relaxed">{item.a}</p>
+          <div class="border border-gray-200 dark:border-gray-700 rounded-xl p-5">
+            <h3 class="font-semibold text-gray-900 dark:text-gray-100 mb-2">{item.q}</h3>
+            <p class="text-sm text-gray-600 dark:text-gray-400 leading-relaxed">{item.a}</p>
           </div>
         ))}
       </div>
     </section>
 <StateCommissionExtra stateName={stateName} avgCommission={avgCommission} medianPrice={medianPrice} />
 
-    <div class="p-6 bg-indigo-50 rounded-xl border border-indigo-100">
-      <h3 class="font-bold text-lg text-indigo-900 mb-2">Related Resources</h3>
+    <div class="p-6 bg-indigo-50 dark:bg-indigo-950 rounded-xl border border-indigo-100 dark:border-indigo-900">
+      <h3 class="font-bold text-lg text-indigo-900 dark:text-indigo-200 mb-2">Related Resources</h3>
       <ul class="space-y-2 text-sm">
-        <li>→ <a href="/" class="text-indigo-700 hover:underline">Main Commission Calculator</a></li>
-        <li>→ <a href="/commission/" class="text-indigo-700 hover:underline">Commission Calculators by City</a></li>
-        <li>→ <a href="/agent-commission-split-calculator/" class="text-indigo-700 hover:underline">Agent Commission Split Calculator</a></li>
-        <li>→ <a href="/fsbo-vs-agent-calculator/" class="text-indigo-700 hover:underline">FSBO vs Agent Cost Comparison</a></li>
+        <li>→ <a href="/" class="text-indigo-700 dark:text-indigo-400 hover:underline">Main Commission Calculator</a></li>
+        <li>→ <a href="/commission/" class="text-indigo-700 dark:text-indigo-400 hover:underline">Commission Calculators by City</a></li>
+        <li>→ <a href="/agent-commission-split-calculator/" class="text-indigo-700 dark:text-indigo-400 hover:underline">Agent Commission Split Calculator</a></li>
+        <li>→ <a href="/fsbo-vs-agent-calculator/" class="text-indigo-700 dark:text-indigo-400 hover:underline">FSBO vs Agent Cost Comparison</a></li>
       </ul>
     </div>
 
