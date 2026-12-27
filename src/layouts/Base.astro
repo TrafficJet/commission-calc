@@ -15,6 +15,7 @@ const breadcrumbJson = _path !== '/' ? JSON.stringify({"@context":"https://schem
 const finalOgImage = ogImage || 'https://commission-calc.com/og-default.png';
 const orgSchemaJson = JSON.stringify({"@context":"https://schema.org","@type":"Organization","name":"CommissionCalc","url":"https://commission-calc.com/","logo":"https://commission-calc.com/og-default.png"});
 const GA_ID = 'G-3BRK8TYEGY';
+import CopilotPromo from '../components/CopilotPromo.astro';
 ---
 <!DOCTYPE html>
 <html lang="en">
@@ -94,7 +95,9 @@ const GA_ID = 'G-3BRK8TYEGY';
     <slot />
   </main>
 
-  <footer class="border-t border-gray-200 dark:border-gray-800 px-6 py-8 mt-16 text-sm text-gray-500 dark:text-gray-400 bg-white dark:bg-gray-950">
+  <CopilotPromo variant="band" source="footer" audience={/agent|kw-cap|split/.test(Astro.url.pathname) ? 'agent' : 'owner'} />
+
+  <footer class="border-t border-gray-200 dark:border-gray-800 px-6 py-8 text-sm text-gray-500 dark:text-gray-400 bg-white dark:bg-gray-950">
     <div class="max-w-5xl mx-auto flex flex-wrap justify-between gap-4">
       <span>© {new Date().getFullYear()} CommissionCalc. Not affiliated with NAR or any brokerage.</span>
       <ul class="flex flex-wrap gap-4">
