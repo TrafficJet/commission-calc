@@ -10,9 +10,13 @@ interface Props {
 const { state, stateSlug, currentSlug } = Astro.props;
 const stateName = getStateName(state);
 
-const nearby = cities
-  .filter(c => c.state === state && c.slug !== currentSlug)
-  .slice(0, 8);
+// The eight cities that follow this one in the state's list, wrapping around at the end.
+// (Taking the first eight for every page left the rest of a large state with no links from sibling pages.)
+const inState = cities.filter(c => c.state === state);
+const at = inState.findIndex(c => c.slug === currentSlug);
+const nearby = inState.length <= 9
+  ? inState.filter(c => c.slug !== currentSlug)
+  : Array.from({ length: 8 }, (_, i) => inState[(at + 1 + i) % inState.length]);
 ---
 {nearby.length > 0 && (
   <div class="mt-10 p-6 bg-gray-50 dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-700">
