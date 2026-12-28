@@ -1,0 +1,191 @@
+---
+import Base from '../../layouts/Base.astro';
+import { states } from '../../data/states';
+import { STATE_RATES, RATE_SOURCE } from '../../data/stateRates';
+
+const YEAR = new Date().getFullYear();
+const pct = (n: number) => n.toFixed(2);
+const fmt = (n: number) => '$' + Math.round(n).toLocaleString('en-US');
+const NAT = RATE_SOURCE.national;
+const EXAMPLE = 400000;
+
+const slugByName = new Map(states.map((s) => [s.name, s.slug]));
+const rows = STATE_RATES.map((r) => ({ ...r, slug: slugByName.get(r.name), fee: Math.round(EXAMPLE * r.total / 100) }));
+const byRate = [...rows].sort((a, b) => a.total - b.total);
+const lowest = byRate[0];
+const highest = byRate[byRate.length - 1];
+const low5 = byRate.slice(0, 5);
+const high5 = byRate.slice(-5).reverse();
+
+const title = `Realtor Commission Rates by State (${YEAR}): All 50 States + DC`;
+const description = `Average realtor commission in every state, from ${pct(lowest.total)}% in ${lowest.name} to ${pct(highest.total)}% in ${highest.name}. US average: ${pct(NAT.total)}%. Listing and buyer's agent rates in one table.`;
+
+const faq = [
+  {
+    q: 'What is the average realtor commission in the US?',
+    a: `The national average total commission is ${pct(NAT.total)}% of the sale price: ${pct(NAT.listing)}% for the listing agent's side and ${pct(NAT.buyer)}% for the buyer's agent's side (${RATE_SOURCE.name}, ${RATE_SOURCE.detail}). On a ${fmt(EXAMPLE)} home that is ${fmt(EXAMPLE * NAT.total / 100)}.`,
+  },
+  {
+    q: 'Which state has the lowest realtor commission?',
+    a: `${lowest.name} has the lowest average in the survey at ${pct(lowest.total)}%, followed by ${low5.slice(1, 4).map((r) => `${r.name} (${pct(r.total)}%)`).join(', ')}.`,
+  },
+  {
+    q: 'Which state has the highest realtor commission?',
+    a: `${highest.name} has the highest average in the survey at ${pct(highest.total)}%, followed by ${high5.slice(1, 4).map((r) => `${r.name} (${pct(r.total)}%)`).join(', ')}.`,
+  },
+  {
+    q: 'Are realtor commission rates set by law?',
+    a: 'No. No state sets a commission rate. Every rate is agreed between the client and the brokerage, so the figures here are averages of what agents report charging, and you can negotiate yours.',
+  },
+  {
+    q: 'Who pays the commission: the seller or the buyer?',
+    a: "The seller pays the listing side from the sale proceeds. Since the August 2024 NAR settlement, the buyer's agent fee is no longer advertised on the MLS and is agreed separately: the seller may still cover it as a concession, or the buyer pays their own agent under a written buyer agreement.",
+  },
+];
+const faqSchema = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+});
+---
+
+<Base title={title} description={description} canonicalUrl="https://commission-calc.com/state/">
+  <Fragment slot="head">
+    <script type="application/ld+json" set:html={faqSchema} />
+  </Fragment>
+
+  <div class="max-w-4xl mx-auto">
+    <nav class="text-sm text-gray-500 dark:text-gray-400 mb-6 flex items-center gap-2 flex-wrap">
+      <a href="/" class="hover:text-indigo-600">Calculator</a>
+      <span>›</span>
+      <span class="text-gray-600 dark:text-gray-400">Rates by state</span>
+    </nav>
+
+    <h1 class="text-3xl font-bold mb-3">Realtor Commission Rates by State ({YEAR})</h1>
+    <p class="text-lg text-gray-600 dark:text-gray-300 mb-6">
+      The average real estate commission in the US is <strong>{pct(NAT.total)}%</strong> of the sale price:
+      {pct(NAT.listing)}% for the listing agent's side and {pct(NAT.buyer)}% for the buyer's agent's side.
+      By state it runs from <strong>{pct(lowest.total)}%</strong> in {lowest.name} to
+      <strong>{pct(highest.total)}%</strong> in {highest.name}.
+    </p>
+
+    <div class="grid grid-cols-3 gap-3 mb-3">
+      <div class="rounded-xl border border-gray-200 dark:border-gray-700 p-4 text-center">
+        <p class="text-xs text-gray-500 dark:text-gray-400 mb-1">National average</p>
+        <p class="text-2xl font-bold text-indigo-700 dark:text-indigo-400">{pct(NAT.total)}%</p>
+      </div>
+      <div class="rounded-xl border border-gray-200 dark:border-gray-700 p-4 text-center">
+        <p class="text-xs text-gray-500 dark:text-gray-400 mb-1">Lowest: {lowest.name}</p>
+        <p class="text-2xl font-bold text-gray-900 dark:text-gray-100">{pct(lowest.total)}%</p>
+      </div>
+      <div class="rounded-xl border border-gray-200 dark:border-gray-700 p-4 text-center">
+        <p class="text-xs text-gray-500 dark:text-gray-400 mb-1">Highest: {highest.name}</p>
+        <p class="text-2xl font-bold text-gray-900 dark:text-gray-100">{pct(highest.total)}%</p>
+      </div>
+    </div>
+    <p class="text-xs text-gray-500 dark:text-gray-400 mb-8">
+      Source: <a href={RATE_SOURCE.url} rel="noopener" class="underline hover:text-indigo-600">{RATE_SOURCE.name}</a>
+      ({RATE_SOURCE.detail}). The survey reports one figure for some groups of neighboring states, so several states show the same rate.
+      These are averages of what agents report charging, not fixed prices: every commission is negotiable.
+    </p>
+
+    <section class="mb-10">
+      <h2 class="text-xl font-bold mb-4">Average Commission in Every State</h2>
+      <div class="overflow-x-auto rounded-xl border border-gray-200 dark:border-gray-700">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="bg-gray-50 dark:bg-gray-900 border-b border-gray-200 dark:border-gray-700">
+              <th scope="col" class="text-left px-4 py-3 font-semibold text-gray-700 dark:text-gray-300">State</th>
+              <th scope="col" class="text-right px-3 py-3 font-semibold text-gray-700 dark:text-gray-300">Total</th>
+              <th scope="col" class="text-right px-3 py-3 font-semibold text-gray-700 dark:text-gray-300">Listing agent</th>
+              <th scope="col" class="text-right px-3 py-3 font-semibold text-gray-700 dark:text-gray-300">Buyer's agent</th>
+              <th scope="col" class="text-right px-3 py-3 font-semibold text-gray-700 dark:text-gray-300">Fee on a {fmt(EXAMPLE)} home</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr class="border-b border-gray-100 dark:border-gray-800 last:border-0">
+                <th scope="row" class="text-left px-4 py-2.5 font-medium text-gray-900 dark:text-gray-100">
+                  {r.slug
+                    ? <a href={`/state/${r.slug}/`} class="text-indigo-700 dark:text-indigo-400 hover:underline">{r.name}</a>
+                    : r.name}
+                </th>
+                <td class="px-3 py-2.5 text-right font-semibold text-gray-900 dark:text-gray-100">{pct(r.total)}%</td>
+                <td class="px-3 py-2.5 text-right text-gray-700 dark:text-gray-300">{pct(r.listing)}%</td>
+                <td class="px-3 py-2.5 text-right text-gray-700 dark:text-gray-300">{pct(r.buyer)}%</td>
+                <td class="px-3 py-2.5 text-right text-gray-700 dark:text-gray-300">{fmt(r.fee)}</td>
+              </tr>
+            ))}
+            <tr class="bg-gray-50 dark:bg-gray-900 border-t border-gray-200 dark:border-gray-700">
+              <th scope="row" class="text-left px-4 py-2.5 font-bold text-gray-900 dark:text-gray-100">United States</th>
+              <td class="px-3 py-2.5 text-right font-bold text-gray-900 dark:text-gray-100">{pct(NAT.total)}%</td>
+              <td class="px-3 py-2.5 text-right font-semibold text-gray-700 dark:text-gray-300">{pct(NAT.listing)}%</td>
+              <td class="px-3 py-2.5 text-right font-semibold text-gray-700 dark:text-gray-300">{pct(NAT.buyer)}%</td>
+              <td class="px-3 py-2.5 text-right font-semibold text-gray-700 dark:text-gray-300">{fmt(EXAMPLE * NAT.total / 100)}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="text-xs text-gray-500 dark:text-gray-400 mt-2">
+        The last column is the state's average rate applied to a {fmt(EXAMPLE)} sale, as an example.
+        Open a state to calculate with your own price and split.
+      </p>
+    </section>
+
+    <section class="mb-10 grid md:grid-cols-2 gap-6">
+      <div class="rounded-xl border border-gray-200 dark:border-gray-700 p-5">
+        <h2 class="text-lg font-bold mb-3">Lowest commission rates</h2>
+        <ol class="space-y-1.5 text-sm text-gray-700 dark:text-gray-300 list-decimal pl-5">
+          {low5.map((r) => (
+            <li>{r.slug ? <a href={`/state/${r.slug}/`} class="text-indigo-700 dark:text-indigo-400 hover:underline">{r.name}</a> : r.name}: <strong>{pct(r.total)}%</strong></li>
+          ))}
+        </ol>
+      </div>
+      <div class="rounded-xl border border-gray-200 dark:border-gray-700 p-5">
+        <h2 class="text-lg font-bold mb-3">Highest commission rates</h2>
+        <ol class="space-y-1.5 text-sm text-gray-700 dark:text-gray-300 list-decimal pl-5">
+          {high5.map((r) => (
+            <li>{r.slug ? <a href={`/state/${r.slug}/`} class="text-indigo-700 dark:text-indigo-400 hover:underline">{r.name}</a> : r.name}: <strong>{pct(r.total)}%</strong></li>
+          ))}
+        </ol>
+      </div>
+    </section>
+
+    <section class="mb-10 prose dark:prose-invert prose-lg max-w-none">
+      <h2>How to read these rates</h2>
+      <p>
+        A commission rate is a share of the final sale price, paid at closing. The <strong>total</strong> is what both
+        agents' brokerages receive together. The <strong>listing agent</strong> column is the side that markets and sells
+        the home; the <strong>buyer's agent</strong> column is the side that represents the buyer.
+      </p>
+      <p>
+        Since the August 2024 NAR settlement, the two sides are agreed separately. A seller signs a listing agreement for
+        the listing side, and a buyer signs a written agreement with their own agent before touring homes. Sellers can
+        still offer to cover the buyer's agent fee, and many do, but it is no longer advertised on the MLS.
+      </p>
+      <p>
+        Agents do not keep the whole amount. The fee goes to the brokerage, which shares it with the agent under their
+        own split. To see what a seller nets and what each agent takes home on your price, open your state above or use
+        the <a href="/">main commission calculator</a>, the
+        <a href="/agent-commission-split-calculator/">agent split calculator</a> or the
+        <a href="/seller-net/">seller net sheet</a>.
+      </p>
+    </section>
+
+    <section class="mb-10">
+      <h2 class="text-xl font-bold mb-5">Frequently Asked Questions</h2>
+      <div class="space-y-4">
+        {faq.map((item) => (
+          <div class="border border-gray-200 dark:border-gray-700 rounded-xl p-5">
+            <h3 class="font-semibold text-gray-900 dark:text-gray-100 mb-2">{item.q}</h3>
+            <p class="text-sm text-gray-600 dark:text-gray-300 leading-relaxed">{item.a}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <p class="text-sm text-gray-600 dark:text-gray-300 mb-4">
+      Looking for a city? <a href="/commission/" class="text-indigo-700 dark:text-indigo-400 hover:underline">See commission calculators by city</a>.
+    </p>
+  </div>
+</Base>
