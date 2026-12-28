@@ -1,0 +1,67 @@
+// Average real estate commission by state.
+// Source: Clever Real Estate, Real Estate Commission Survey (434 agents), page updated December 1, 2026:
+// https://listwithclever.com/research/average-real-estate-commission-rates/
+// The survey gives a total, the listing-agent side ("seller commission") and the buyer's-agent side for each state.
+// Several neighbouring states share one figure in the survey. Update this file when a new survey comes out.
+export interface StateRate { name: string; total: number; listing: number; buyer: number; }
+export const RATE_SOURCE = {
+  name: 'Clever Real Estate commission survey',
+  detail: '434 agents surveyed; page updated December 1, 2026',
+  url: 'https://listwithclever.com/research/average-real-estate-commission-rates/',
+  national: { total: 5.46, listing: 2.76, buyer: 2.70 },
+};
+export const STATE_RATES: StateRate[] = [
+  { name: 'Alabama', total: 5.59, listing: 2.81, buyer: 2.78 },
+  { name: 'Alaska', total: 5.22, listing: 2.67, buyer: 2.55 },
+  { name: 'Arizona', total: 5.71, listing: 2.88, buyer: 2.83 },
+  { name: 'Arkansas', total: 5.59, listing: 2.81, buyer: 2.78 },
+  { name: 'California', total: 5.08, listing: 2.57, buyer: 2.51 },
+  { name: 'Colorado', total: 5.47, listing: 2.78, buyer: 2.69 },
+  { name: 'Connecticut', total: 5.03, listing: 2.59, buyer: 2.44 },
+  { name: 'Delaware', total: 5.59, listing: 2.81, buyer: 2.78 },
+  { name: 'Florida', total: 5.29, listing: 2.64, buyer: 2.64 },
+  { name: 'Georgia', total: 5.74, listing: 2.89, buyer: 2.85 },
+  { name: 'Hawaii', total: 5.22, listing: 2.67, buyer: 2.55 },
+  { name: 'Idaho', total: 5.47, listing: 2.78, buyer: 2.69 },
+  { name: 'Illinois', total: 4.90, listing: 2.41, buyer: 2.49 },
+  { name: 'Indiana', total: 5.57, listing: 2.85, buyer: 2.72 },
+  { name: 'Iowa', total: 5.61, listing: 2.87, buyer: 2.74 },
+  { name: 'Kansas', total: 5.61, listing: 2.87, buyer: 2.74 },
+  { name: 'Kentucky', total: 5.59, listing: 2.81, buyer: 2.78 },
+  { name: 'Louisiana', total: 5.59, listing: 2.81, buyer: 2.78 },
+  { name: 'Maine', total: 5.03, listing: 2.59, buyer: 2.44 },
+  { name: 'Maryland', total: 5.69, listing: 2.94, buyer: 2.75 },
+  { name: 'Massachusetts', total: 5.03, listing: 2.59, buyer: 2.44 },
+  { name: 'Michigan', total: 5.91, listing: 2.82, buyer: 3.09 },
+  { name: 'Minnesota', total: 5.74, listing: 3.03, buyer: 2.70 },
+  { name: 'Mississippi', total: 5.59, listing: 2.81, buyer: 2.78 },
+  { name: 'Missouri', total: 5.61, listing: 2.87, buyer: 2.74 },
+  { name: 'Montana', total: 5.47, listing: 2.78, buyer: 2.69 },
+  { name: 'Nebraska', total: 5.61, listing: 2.87, buyer: 2.74 },
+  { name: 'Nevada', total: 5.47, listing: 2.78, buyer: 2.69 },
+  { name: 'New Hampshire', total: 5.03, listing: 2.59, buyer: 2.44 },
+  { name: 'New Jersey', total: 5.07, listing: 2.61, buyer: 2.46 },
+  { name: 'New Mexico', total: 5.62, listing: 2.77, buyer: 2.85 },
+  { name: 'New York', total: 4.62, listing: 2.41, buyer: 2.21 },
+  { name: 'North Carolina', total: 5.59, listing: 2.79, buyer: 2.81 },
+  { name: 'North Dakota', total: 5.61, listing: 2.87, buyer: 2.74 },
+  { name: 'Ohio', total: 5.65, listing: 3.00, buyer: 2.65 },
+  { name: 'Oklahoma', total: 5.62, listing: 2.77, buyer: 2.85 },
+  { name: 'Oregon', total: 5.22, listing: 2.67, buyer: 2.55 },
+  { name: 'Pennsylvania', total: 5.71, listing: 2.88, buyer: 2.83 },
+  { name: 'Rhode Island', total: 5.03, listing: 2.59, buyer: 2.44 },
+  { name: 'South Carolina', total: 5.59, listing: 2.81, buyer: 2.78 },
+  { name: 'South Dakota', total: 5.61, listing: 2.87, buyer: 2.74 },
+  { name: 'Tennessee', total: 5.59, listing: 2.81, buyer: 2.78 },
+  { name: 'Texas', total: 5.61, listing: 2.75, buyer: 2.87 },
+  { name: 'Utah', total: 5.47, listing: 2.78, buyer: 2.69 },
+  { name: 'Vermont', total: 5.03, listing: 2.59, buyer: 2.44 },
+  { name: 'Virginia', total: 6.00, listing: 3.08, buyer: 2.92 },
+  { name: 'Washington', total: 5.22, listing: 2.67, buyer: 2.55 },
+  { name: 'Washington, D.C.', total: 5.34, listing: 2.72, buyer: 2.63 },
+  { name: 'West Virginia', total: 5.59, listing: 2.81, buyer: 2.78 },
+  { name: 'Wisconsin', total: 5.61, listing: 2.87, buyer: 2.74 },
+  { name: 'Wyoming', total: 5.47, listing: 2.78, buyer: 2.69 },
+];
+const byName = new Map(STATE_RATES.map((r) => [r.name, r]));
+export const rateFor = (stateName: string): StateRate | undefined => byName.get(stateName) || (stateName === 'District of Columbia' ? byName.get('Washington, D.C.') : undefined);

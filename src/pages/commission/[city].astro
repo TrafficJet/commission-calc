@@ -1,8 +1,10 @@
 ---
 import Base from '../../layouts/Base.astro';
 import { cities, getStateName } from '../../data/cities';
+import { rateFor, RATE_SOURCE } from '../../data/stateRates';
 import NextStepBox from '../../components/NextStepBox.astro';
 import NearbyCities from '../../components/NearbyCities.astro';
+import CopilotPromo from '../../components/CopilotPromo.astro';
 
 export function getStaticPaths() {
   return cities.map(c => ({ params: { city: c.slug }, props: { data: c } }));
@@ -12,9 +14,21 @@ const { data } = Astro.props;
 const { city, state, medianPrice, avgCommission } = data;
 const stateName = getStateName(state);
 
+// The rate is the state's average from the survey: city-level averages are not published.
+const rate = rateFor(stateName);
+const listingPct = rate ? rate.listing : avgCommission / 2;
+const buyerPct   = rate ? rate.buyer : avgCommission / 2;
+const pct = (n: number) => n.toFixed(2);
+const NAT = RATE_SOURCE.national;
+const gap = avgCommission - NAT.total;
+const comparedToNational = gap < -0.1 ? 'below' : gap > 0.1 ? 'above' : 'in line with';
+
 const totalComm = Math.round(medianPrice * avgCommission / 100);
-const listingAgent = Math.round(totalComm * 0.5 * 0.70);
-const buyerAgent   = Math.round(totalComm * 0.5 * 0.70);
+const listingSide = Math.round(medianPrice * listingPct / 100);
+const buyerSide   = Math.round(medianPrice * buyerPct / 100);
+const listingAgent = Math.round(listingSide * 0.70);
+const buyerAgent   = Math.round(buyerSide * 0.70);
+const buyerShare   = Math.round(buyerPct / avgCommission * 100);
 const sellerNet    = medianPrice - totalComm;
 
 function fmt(n: number) {
@@ -24,17 +38,17 @@ function fmt(n: number) {
 const YEAR = new Date().getFullYear();
 
 const title = `Realtor Commission in ${city}, ${state} (${YEAR}): ${fmt(totalComm)} on a Typical Home`;
-const description = `Selling a ${fmt(medianPrice)} home in ${city}? Typical commission is ${avgCommission}% — about ${fmt(totalComm)} in agent fees. See your exact number and how to pay less. Free, updated ${YEAR}.`;
+const description = `Selling a ${fmt(medianPrice)} home in ${city}? The ${stateName} average commission is ${pct(avgCommission)}% — about ${fmt(totalComm)} in agent fees. See your exact number and how to pay less. Free, updated ${YEAR}.`;
 const canonicalUrl = `https://commission-calc.com/commission/${data.slug}/`;
 
 const faq = [
   {
     q: `What is the average real estate commission in ${city}, ${state}?`,
-    a: `The average total commission in ${city} is approximately ${avgCommission}%, ${avgCommission < 5.0 ? 'below' : 'at or above'} the national average of 5.0–5.4% following the NAR settlement. On the median ${city} home price of ${fmt(medianPrice)}, that equals ${fmt(totalComm)} in total agent fees.`,
+    a: `City-level averages are not published, so we use the ${stateName} average: ${pct(avgCommission)}% in total (${pct(listingPct)}% listing side, ${pct(buyerPct)}% buyer's agent side), which is ${comparedToNational} the national average of ${pct(NAT.total)}% (${RATE_SOURCE.name}, ${RATE_SOURCE.detail}). On a ${fmt(medianPrice)} home in ${city}, that equals ${fmt(totalComm)} in total agent fees.`,
   },
   {
     q: `How much does a real estate agent make on a home sale in ${city}?`,
-    a: `On the median ${city} home price of ${fmt(medianPrice)}, a listing agent earns roughly ${fmt(Math.round(totalComm * 0.5))} before broker split. After a typical 70/30 agent-broker split, the agent takes home approximately ${fmt(listingAgent)}.`,
+    a: `On a ${fmt(medianPrice)} home in ${city}, the listing side earns roughly ${fmt(listingSide)} before broker split. After a typical 70/30 agent-broker split, the agent takes home approximately ${fmt(listingAgent)}.`,
   },
   {
     q: `Do sellers have to pay the buyer's agent in ${city}?`,
@@ -59,90 +73,100 @@ const faqSchema = JSON.stringify({
   </Fragment>
   <div class="max-w-3xl mx-auto">
 
-    <nav class="text-sm text-gray-400 mb-6">
+    <nav class="text-sm text-gray-500 dark:text-gray-400 mb-6">
       <a href="/" class="hover:text-indigo-600">Calculator</a>
       <span class="mx-2">›</span>
       <a href="/commission/" class="hover:text-indigo-600">Cities</a>
       <span class="mx-2">›</span>
-      <span class="text-gray-600">{city}, {state}</span>
+      <a href={`/state/${data.stateSlug}/`} class="hover:text-indigo-600">{stateName}</a>
+      <span class="mx-2">›</span>
+      <span class="text-gray-600 dark:text-gray-400">{city}, {state}</span>
     </nav>
 
     <h1 class="text-3xl font-bold mb-2">Real Estate Commission Calculator — {city}, {state}</h1>
-    <p class="text-gray-500 mb-8">
-      Median home price in {city}: <strong>{fmt(medianPrice)}</strong> ·
-      Typical commission: <strong>{avgCommission}%</strong> · Updated {YEAR}
+    <p class="text-gray-500 dark:text-gray-400 mb-8">
+      Typical home price in {city}: <strong>{fmt(medianPrice)}</strong> ·
+      {stateName} average commission: <strong>{pct(avgCommission)}%</strong> · Updated {YEAR}
     </p>
 
-    <div class="bg-gray-50 rounded-2xl p-8 border border-gray-200">
+    <div class="bg-gray-50 dark:bg-gray-900 rounded-2xl p-8 border border-gray-200 dark:border-gray-700">
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
         <div>
-          <label class="block text-sm font-medium text-gray-700 mb-1">Sale Price ($)</label>
+          <label for="salePrice" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Sale Price ($)</label>
           <input type="number" id="salePrice" value={medianPrice} min="0" step="5000"
-            class="w-full border border-gray-300 rounded-lg px-4 py-2 text-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            class="bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 w-full border border-gray-300 dark:border-gray-600 rounded-lg px-4 py-2 text-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
         </div>
         <div>
-          <label class="block text-sm font-medium text-gray-700 mb-1">Total Commission Rate (%)</label>
-          <input type="number" id="commissionRate" value={avgCommission} min="0" max="10" step="0.1"
-            class="w-full border border-gray-300 rounded-lg px-4 py-2 text-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <label for="commissionRate" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Total Commission Rate (%)</label>
+          <input type="number" id="commissionRate" value={avgCommission} min="0" max="10" step="0.01"
+            class="bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 w-full border border-gray-300 dark:border-gray-600 rounded-lg px-4 py-2 text-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
         </div>
         <div>
-          <label class="block text-sm font-medium text-gray-700 mb-1">Buyer's Agent Split (%)</label>
-          <input type="number" id="buyerSplit" value="50" min="0" max="100" step="1"
-            class="w-full border border-gray-300 rounded-lg px-4 py-2 text-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <label for="buyerSplit" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Buyer's Agent Split (%)</label>
+          <input type="number" id="buyerSplit" value={buyerShare} min="0" max="100" step="1"
+            class="bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 w-full border border-gray-300 dark:border-gray-600 rounded-lg px-4 py-2 text-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
         </div>
         <div>
-          <label class="block text-sm font-medium text-gray-700 mb-1">Agent/Broker Split (%)</label>
+          <label for="agentBrokerSplit" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Agent/Broker Split (%)</label>
           <input type="number" id="agentBrokerSplit" value="70" min="0" max="100" step="1"
-            class="w-full border border-gray-300 rounded-lg px-4 py-2 text-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            class="bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 w-full border border-gray-300 dark:border-gray-600 rounded-lg px-4 py-2 text-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
         </div>
       </div>
 
       <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-6">
-        <div class="bg-white rounded-xl p-4 text-center border border-gray-100">
-          <p class="text-xs text-gray-500 mb-1">Total Commission</p>
-          <p id="totalComm" class="text-xl font-bold text-indigo-700">{fmt(totalComm)}</p>
+        <div class="bg-white dark:bg-gray-900 rounded-xl p-4 text-center border border-gray-100 dark:border-gray-800">
+          <p class="text-xs text-gray-500 dark:text-gray-400 mb-1">Total Commission</p>
+          <p id="totalComm" class="text-xl font-bold text-indigo-700 dark:text-indigo-400">{fmt(totalComm)}</p>
         </div>
-        <div class="bg-white rounded-xl p-4 text-center border border-gray-100">
-          <p class="text-xs text-gray-500 mb-1">Listing Agent Gets</p>
-          <p id="listingAgent" class="text-xl font-bold text-green-600">{fmt(listingAgent)}</p>
+        <div class="bg-white dark:bg-gray-900 rounded-xl p-4 text-center border border-gray-100 dark:border-gray-800">
+          <p class="text-xs text-gray-500 dark:text-gray-400 mb-1">Listing Agent Gets</p>
+          <p id="listingAgent" class="text-xl font-bold text-green-700 dark:text-green-400">{fmt(listingAgent)}</p>
         </div>
-        <div class="bg-white rounded-xl p-4 text-center border border-gray-100">
-          <p class="text-xs text-gray-500 mb-1">Buyer's Agent Gets</p>
-          <p id="buyerAgent" class="text-xl font-bold text-green-600">{fmt(buyerAgent)}</p>
+        <div class="bg-white dark:bg-gray-900 rounded-xl p-4 text-center border border-gray-100 dark:border-gray-800">
+          <p class="text-xs text-gray-500 dark:text-gray-400 mb-1">Buyer's Agent Gets</p>
+          <p id="buyerAgent" class="text-xl font-bold text-green-700 dark:text-green-400">{fmt(buyerAgent)}</p>
         </div>
-        <div class="bg-white rounded-xl p-4 text-center border border-gray-100">
-          <p class="text-xs text-gray-500 mb-1">Seller's Net</p>
-          <p id="sellerNet" class="text-xl font-bold text-gray-700">{fmt(sellerNet)}</p>
+        <div class="bg-white dark:bg-gray-900 rounded-xl p-4 text-center border border-gray-100 dark:border-gray-800">
+          <p class="text-xs text-gray-500 dark:text-gray-400 mb-1">Seller's Net</p>
+          <p id="sellerNet" class="text-xl font-bold text-gray-700 dark:text-gray-300">{fmt(sellerNet)}</p>
         </div>
       </div>
     </div>
 
     <NextStepBox
       headline={`You could pay less than ${fmt(totalComm)}`}
-      body={`Top-rated agents in ${city} often negotiate commission below ${avgCommission}%. Compare local agents side by side — it takes 2 minutes.`}
+      body={`Top-rated agents in ${city} often negotiate commission below ${pct(avgCommission)}%. Compare local agents side by side — it takes 2 minutes.`}
       ctaText={`Find a top agent in ${city}`}
       utmContent={data.slug}
       offer="agent"
     />
 
-    <div class="mt-10 prose prose-lg max-w-none">
+    <CopilotPromo source="city" audience="fsbo" />
+
+    <div class="mt-10 prose dark:prose-invert prose-lg max-w-none">
       <h2>Real Estate Commission Rates in {city}, {stateName}</h2>
       <p>
-        The typical total real estate commission in {city} is <strong>{avgCommission}%</strong> of the sale price,
-        based on current market data for {stateName}. On the median {city} home price of {fmt(medianPrice)},
+        The average total real estate commission in {stateName} is <strong>{pct(avgCommission)}%</strong> of the sale price
+        ({pct(listingPct)}% listing side, {pct(buyerPct)}% buyer's agent side). City-level averages are not published,
+        so this page uses the state figure. On a {fmt(medianPrice)} home in {city},
         that works out to <strong>{fmt(totalComm)}</strong> in total agent fees.
+      </p>
+      <p class="text-sm">
+        Source: <a href={RATE_SOURCE.url} rel="noopener">{RATE_SOURCE.name}</a> ({RATE_SOURCE.detail}).
+        National average: {pct(NAT.total)}%. See <a href={`/state/${data.stateSlug}/`}>{stateName} commission rates</a>
+        or <a href="/state/">all states</a>.
       </p>
       <p>
         Following the 2024 NAR settlement, buyer's agent compensation is now negotiated separately in {stateName}.
-        Most transactions still split the commission 50/50 between listing and buyer agents, but this is
+        Most transactions still split the commission roughly in half between listing and buyer agents, but this is
         no longer required. Sellers in {city} have more flexibility than ever to offer lower buyer concessions.
       </p>
 
       <h3>How Commission Splits Work in {city}</h3>
       <ul>
-        <li><strong>Listing agent</strong> typically receives {fmt(Math.round(totalComm * 0.5))} ({(avgCommission/2).toFixed(1)}% of sale price)</li>
-        <li><strong>Buyer's agent</strong> typically receives {fmt(Math.round(totalComm * 0.5))} (if seller offers full split)</li>
-        <li><strong>Agent keeps</strong> ~70% after broker split: ~{fmt(listingAgent)} per side</li>
+        <li><strong>Listing side</strong> receives about {fmt(listingSide)} ({pct(listingPct)}% of sale price)</li>
+        <li><strong>Buyer's agent side</strong> receives about {fmt(buyerSide)} ({pct(buyerPct)}%, if the seller offers the full amount)</li>
+        <li><strong>Agent keeps</strong> ~70% after a 70/30 broker split: ~{fmt(listingAgent)} on the listing side, ~{fmt(buyerAgent)} on the buyer side</li>
         <li><strong>Seller nets</strong> approximately {fmt(sellerNet)} on a {fmt(medianPrice)} sale</li>
       </ul>
 
@@ -150,16 +174,16 @@ const faqSchema = JSON.stringify({
       <ol>
         <li><strong>List at a higher price point</strong> — agents on {fmt(600000)}+ homes often accept 2–2.5% listing side</li>
         <li><strong>Compare multiple agents</strong> — commission rates in {stateName} vary by 0.5–1% between agents</li>
-        <li><strong>Use a flat-fee MLS service</strong> — pay $300–$500 for MLS listing, offer buyer agent {(avgCommission/2).toFixed(1)}%</li>
+        <li><strong>Use a flat-fee MLS service</strong> — pay $300–$500 for MLS listing, offer the buyer's agent around {pct(buyerPct)}%</li>
         <li><strong>Ask about a reduced rate on a simultaneous buy/sell</strong> — agents may discount if you're both buying and selling</li>
       </ol>
 
       <h3>Frequently Asked Questions</h3>
       <h4>What is the average real estate commission in {city}, {state}?</h4>
-      <p>The average total commission in {city} is approximately {avgCommission}%, slightly {avgCommission < 5.0 ? 'below' : 'at or above'} the national average of 5.0–5.4% following the NAR settlement.</p>
+      <p>City-level averages are not published, so we use the {stateName} average: {pct(avgCommission)}% in total, which is {comparedToNational} the national average of {pct(NAT.total)}% ({RATE_SOURCE.name}).</p>
 
       <h4>How much does a real estate agent make on a home sale in {city}?</h4>
-      <p>On the median {city} home price of {fmt(medianPrice)}, a listing agent earns roughly {fmt(Math.round(totalComm * 0.5))} before broker split. After a typical 70/30 agent-broker split, the agent takes home approximately {fmt(listingAgent)}.</p>
+      <p>On a {fmt(medianPrice)} home in {city}, the listing side earns roughly {fmt(listingSide)} before broker split. After a typical 70/30 agent-broker split, the agent takes home approximately {fmt(listingAgent)}.</p>
 
       <h4>Do sellers have to pay the buyer's agent in {city}?</h4>
       <p>No. Since August 2024, sellers in {stateName} are no longer required to offer buyer agent compensation through the MLS. Many still do to attract buyers, but it's now fully negotiable.</p>
@@ -174,13 +198,14 @@ const faqSchema = JSON.stringify({
 
     <NearbyCities state={state} stateSlug={data.stateSlug} currentSlug={data.slug} />
 
-    <div class="mt-10 p-6 bg-indigo-50 rounded-xl border border-indigo-100">
-      <h3 class="font-bold text-lg text-indigo-900 mb-2">Related Resources</h3>
+    <div class="mt-10 p-6 bg-indigo-50 dark:bg-indigo-950 rounded-xl border border-indigo-100 dark:border-indigo-900">
+      <h3 class="font-bold text-lg text-indigo-900 dark:text-indigo-200 mb-2">Related Resources</h3>
       <ul class="space-y-2 text-sm">
-        <li>→ <a href="/blog/real-estate-commission-calculator-2025/" class="text-indigo-700 hover:underline">Real Estate Commission Guide 2025</a></li>
-        <li>→ <a href="/blog/best-ai-real-estate-software-2025/" class="text-indigo-700 hover:underline">Best AI Tools for Real Estate Agents</a></li>
-        <li>→ <a href="/" class="text-indigo-700 hover:underline">Main Commission Calculator</a></li>
-        <li>→ <a href="/commission/" class="text-indigo-700 hover:underline">Commission Calculators by City</a></li>
+        <li>→ <a href="/blog/real-estate-commission-calculator-2025/" class="text-indigo-700 dark:text-indigo-400 hover:underline">Real Estate Commission Guide 2025</a></li>
+        <li>→ <a href="/blog/best-ai-real-estate-software-2025/" class="text-indigo-700 dark:text-indigo-400 hover:underline">Best AI Tools for Real Estate Agents</a></li>
+        <li>→ <a href="/" class="text-indigo-700 dark:text-indigo-400 hover:underline">Main Commission Calculator</a></li>
+        <li>→ <a href="/state/" class="text-indigo-700 dark:text-indigo-400 hover:underline">Commission Rates in All 50 States</a></li>
+        <li>→ <a href="/commission/" class="text-indigo-700 dark:text-indigo-400 hover:underline">Commission Calculators by City</a></li>
       </ul>
     </div>
 

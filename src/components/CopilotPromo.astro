@@ -1,12 +1,15 @@
 ---
 // Promo for our own app, RealtyCopilot (realtycopilot.app): a listing page made from phone photos and a few words.
 // variant "band" sits at the bottom of every page; "card" replaces partner blocks inside calculators.
-interface Props { variant?: 'band' | 'card'; source: string; audience?: 'owner' | 'agent'; }
+interface Props { variant?: 'band' | 'card'; source: string; audience?: 'owner' | 'agent' | 'fsbo'; }
 const { variant = 'card', source, audience = 'owner' } = Astro.props;
 const href = `https://realtycopilot.app/app/?utm_source=commission-calc&utm_medium=${variant}&utm_campaign=${source}`;
-const copy = audience === 'agent'
-  ? { h: 'New listing? Have its page ready before you leave the driveway.', p: 'Snap the rooms on your phone, say a few words, and RealtyCopilot builds the listing page with a link to send to clients. Your first 3 listings are free.', cta: 'Make a listing page — free' }
-  : { h: 'Selling or renting out your place? Put it online in minutes.', p: 'Take photos on your phone, describe the place in a few words, and RealtyCopilot builds a clean listing page with a link you can send to buyers or renters. Your first 3 listings are free.', cta: 'Create my listing page — free' };
+const COPY = {
+  agent: { h: 'New listing? Have its page ready before you leave the driveway.', p: 'Snap the rooms on your phone, say a few words, and RealtyCopilot builds the listing page with a link to send to clients. Your first 3 listings are free.', cta: 'Make a listing page — free' },
+  owner: { h: 'Selling or renting out your place? Put it online in minutes.', p: 'Take photos on your phone, describe the place in a few words, and RealtyCopilot builds a clean listing page with a link you can send to buyers or renters. Your first 3 listings are free.', cta: 'Create my listing page — free' },
+  fsbo: { h: 'Selling without an agent? Make your own listing page.', p: 'Take photos on your phone, describe the home in a few words, and RealtyCopilot builds a clean page with a contact button and a link to send to buyers. Your first 3 listings are free.', cta: 'Create my listing page — free' },
+};
+const copy = COPY[audience];
 ---
 {variant === 'band' ? (
   <aside aria-label="RealtyCopilot" class="bg-indigo-700 dark:bg-indigo-900 text-white px-6 py-10 mt-16">

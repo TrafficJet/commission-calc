@@ -52,7 +52,7 @@ Here's exactly how to fill in each field and what to watch for at every step.
 
 Every dollar deducted from your sale price falls into one of these categories. Knowing each line item prevents surprises on closing day.
 
-**Real estate commissions** remain the largest single cost for most sellers. Post-NAR settlement, you're no longer required to offer a buyer's agent commission in the MLS listing. But many sellers still do to attract more buyers. Total commissions average 5.0–5.4% nationally as of 2026, though this varies by market (Source: National Association of Realtors, 2026). Learn more about current [real estate commission rates](/real-estate-commission-rates).
+**Real estate commissions** remain the largest single cost for most sellers. Post-NAR settlement, you're no longer required to offer a buyer's agent commission in the MLS listing. But many sellers still do to attract more buyers. Total commissions average 5.46% nationally, though this varies by state (Source: Clever Real Estate commission survey of 434 agents, updated December 2026). See current [real estate commission rates by state](/state/).
 
 **Title insurance** (the owner's policy) typically costs 0.5–1% of the sale price. It protects the buyer against title defects—undisclosed liens, forged documents, or boundary disputes that surface after the sale. In most states, the seller pays for this policy. **Escrow and closing fees** range from $500 to $2,000 depending on your state and the escrow company you choose.
 
