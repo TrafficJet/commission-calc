@@ -9,6 +9,8 @@ export async function getStaticPaths() {
 const { post } = Astro.props;
 const { Content } = await post.render();
 const canonicalUrl = `https://commission-calc.com/blog/${post.slug}/`;
+// Most posts open with their own "# Heading". The few that do not still need one main heading on the page.
+const hasHeading = /^#\s/m.test(post.body);
 const articleSchema = JSON.stringify({
   "@context": "https://schema.org",
   "@type": "Article",
@@ -37,6 +39,7 @@ const faqSchema = post.data.faq ? JSON.stringify({
   </Fragment>
   <article class="max-w-3xl mx-auto prose prose-indigo prose-lg dark:prose-invert">
     <p class="text-sm text-gray-400 not-prose mb-4">{post.data.pubDate.toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'})} · By {post.data.author}</p>
+    {!hasHeading && <h1>{post.data.title}</h1>}
     <CalcCallout title={post.data.title} tags={post.data.tags} />
     <Content />
   </article>
