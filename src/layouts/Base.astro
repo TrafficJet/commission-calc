@@ -15,6 +15,8 @@ const breadcrumbJson = _path !== '/' ? JSON.stringify({"@context":"https://schem
 const finalOgImage = ogImage || 'https://commission-calc.com/og-default.png';
 const orgSchemaJson = JSON.stringify({"@context":"https://schema.org","@type":"Organization","name":"CommissionCalc","url":"https://commission-calc.com/","logo":"https://commission-calc.com/og-default.png"});
 const GA_ID = 'G-3BRK8TYEGY';
+// Second GA4 property: this site only (commission-calc.com). The first one is shared by all sites.
+const GA_ID_SITE = 'G-FEK74HYMKN';
 import CopilotPromo from '../components/CopilotPromo.astro';
 ---
 <!DOCTYPE html>
@@ -111,11 +113,12 @@ import CopilotPromo from '../components/CopilotPromo.astro';
     </div>
   </footer>
   <script defer src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`}></script>
-  <script define:vars={{ GA_ID }}>
+  <script define:vars={{ GA_ID, GA_ID_SITE }}>
     window.dataLayer = window.dataLayer || [];
     function gtag(){dataLayer.push(arguments);}
     gtag('js', new Date());
     gtag('config', GA_ID);
+    gtag('config', GA_ID_SITE);
   </script>
   <script is:inline>
     (function() {
