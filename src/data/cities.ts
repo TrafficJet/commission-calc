@@ -1,3 +1,4 @@
+import { rateFor } from './stateRates';
 export interface CityData {
   city: string;
   state: string;
@@ -96,13 +97,15 @@ const STATE_NAMES: Record<string,string> = {
   UT:"Utah",VA:"Virginia",WA:"Washington",WI:"Wisconsin",
 };
 
-export const cities: CityData[] = raw.map(([city, state, medianPrice, avgCommission]) => ({
+// The commission rate is the state's average from the survey in stateRates.ts: city-level averages are not published.
+// The fourth value in `raw` is an old rough estimate, used only if a state is missing from the survey.
+export const cities: CityData[] = raw.map(([city, state, medianPrice, estimate]) => ({
   city,
   state,
   stateSlug: toSlug(STATE_NAMES[state] || state),
   slug: `${toSlug(city)}-${state.toLowerCase()}`,
   medianPrice,
-  avgCommission,
+  avgCommission: rateFor(STATE_NAMES[state] || state)?.total ?? estimate,
 }));
 
 export function getStateName(abbr: string): string {

@@ -1,4 +1,5 @@
 import { cities, getStateName } from './cities';
+import { rateFor, RATE_SOURCE } from './stateRates';
 
 export interface StateData {
   abbr: string;
@@ -6,6 +7,8 @@ export interface StateData {
   slug: string;
   medianPrice: number;
   avgCommission: number;
+  listingPct: number;
+  buyerPct: number;
   cityCount: number;
   topCities: { city: string; slug: string; medianPrice: number; avgCommission: number }[];
 }
@@ -25,11 +28,15 @@ function buildStates(): StateData[] {
   }
 
   return Object.values(map).map(s => {
-    const medianPrice = Math.round(s.prices.reduce((a, b) => a + b, 0) / s.prices.length);
-    const avgCommission = Math.round(s.commissions.reduce((a, b) => a + b, 0) / s.commissions.length * 10) / 10;
+    // Example home price for the state: the average of its tracked cities, rounded to the nearest $5,000.
+    const medianPrice = Math.round(s.prices.reduce((a, b) => a + b, 0) / s.prices.length / 5000) * 5000;
     const name = getStateName(s.abbr);
+    const rate = rateFor(name);
+    const avgCommission = rate ? rate.total : Math.round(s.commissions.reduce((a, b) => a + b, 0) / s.commissions.length * 10) / 10;
+    const listingPct = rate ? rate.listing : RATE_SOURCE.national.listing;
+    const buyerPct = rate ? rate.buyer : RATE_SOURCE.national.buyer;
     const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
-    return { abbr: s.abbr, name, slug, medianPrice, avgCommission, cityCount: s.prices.length, topCities: s.topCities };
+    return { abbr: s.abbr, name, slug, medianPrice, avgCommission, listingPct, buyerPct, cityCount: s.prices.length, topCities: s.topCities };
   });
 }
 
