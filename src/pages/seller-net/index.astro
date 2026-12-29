@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import CopilotPromo from '../../components/CopilotPromo.astro';
 
 const appSchema = JSON.stringify({
   "@context": "https://schema.org",
@@ -133,14 +134,8 @@ const faqSchema = JSON.stringify({
       <p>After closing and recording, the title or escrow company wires your proceeds — same day to 3 business days in most US states.</p>
     </div>
 
-    <section class="mt-10 bg-indigo-50 dark:bg-indigo-950 border border-indigo-100 dark:border-indigo-800 rounded-2xl p-6">
-      <h2 class="text-xl font-bold mb-2 text-gray-900 dark:text-gray-100">Selling? Make the listing worth more</h2>
-      <p class="text-gray-700 dark:text-gray-300 mb-4 text-sm">Your net depends on the sale price — and the sale price depends on the listing. RealtyCopilot tools help agents and sellers present properties better: investment math today, AI listing tools rolling out now.</p>
-      <div class="flex flex-wrap gap-3">
-        <a href="https://realtycopilot.app/" class="inline-block bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-lg px-4 py-2 text-sm transition">RealtyCopilot tools →</a>
-        <a href="https://listing-description-gen.com/" class="inline-block border border-indigo-300 dark:border-indigo-700 text-indigo-700 dark:text-indigo-300 font-semibold rounded-lg px-4 py-2 text-sm hover:bg-indigo-100 dark:hover:bg-indigo-900 transition">AI listing description →</a>
-      </div>
-    </section>
+    <CopilotPromo source="seller-net" />
+    <p class="mt-4 text-sm text-gray-600 dark:text-gray-400 text-center">Need only the wording? Try the free <a href="https://listing-description-gen.com/" class="underline hover:text-indigo-600">AI listing description generator</a>.</p>
   </div>
 
   <script>
