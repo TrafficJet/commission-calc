@@ -1,18 +1,23 @@
 ---
 // Promo for our own app, RealtyCopilot (realtycopilot.app): a listing page made from phone photos and a few words.
 // variant "band" sits at the bottom of every page; "card" replaces partner blocks inside calculators.
-interface Props { variant?: 'band' | 'card'; source: string; audience?: 'owner' | 'agent' | 'fsbo'; }
-const { variant = 'card', source, audience = 'owner' } = Astro.props;
-const href = `https://realtycopilot.app/app/?utm_source=commission-calc&utm_medium=${variant}&utm_campaign=${source}`;
+// `place` puts the state or city into the headline; `hook` is one sentence that ties the card to the numbers on the page.
+// data-copilot / data-copilot-source feed the copilot_view and copilot_click events sent from Base.astro.
+interface Props { variant?: 'band' | 'card'; source: string; audience?: 'owner' | 'agent' | 'fsbo'; place?: string; hook?: string; }
+const { variant = 'card', source, audience = 'owner', place, hook } = Astro.props;
+const utm = `utm_source=commission-calc&utm_medium=${variant}&utm_campaign=${source}`;
+const href = `https://realtycopilot.app/app/?${utm}`;
+const sampleHref = `https://realtycopilot.app/l/sample-home-lhetr/?${utm}`;
 const COPY = {
   agent: { h: 'New listing? Have its page ready before you leave the driveway.', p: 'Snap the rooms on your phone, say a few words, and RealtyCopilot builds the listing page with a link to send to clients. Your first 3 listings are free.', cta: 'Make a listing page — free' },
   owner: { h: 'Selling or renting out your place? Put it online in minutes.', p: 'Take photos on your phone, describe the place in a few words, and RealtyCopilot builds a clean listing page with a link you can send to buyers or renters. Your first 3 listings are free.', cta: 'Create my listing page — free' },
   fsbo: { h: 'Selling without an agent? Make your own listing page.', p: 'Take photos on your phone, describe the home in a few words, and RealtyCopilot builds a clean page with a contact button and a link to send to buyers. Your first 3 listings are free.', cta: 'Create my listing page — free' },
 };
 const copy = COPY[audience];
+const heading = place && audience === 'fsbo' ? `Selling in ${place} without an agent? Make your own listing page.` : copy.h;
 ---
 {variant === 'band' ? (
-  <aside aria-label="RealtyCopilot" class="bg-indigo-700 dark:bg-indigo-900 text-white px-6 py-10 mt-16">
+  <aside aria-label="RealtyCopilot" data-copilot="band" data-copilot-source={source} class="bg-indigo-700 dark:bg-indigo-900 text-white px-6 py-10 mt-16">
     <div class="max-w-5xl mx-auto flex flex-col md:flex-row md:items-center md:justify-between gap-6 text-center md:text-left">
       <div>
         <p class="text-xs uppercase tracking-wide font-semibold text-indigo-200 mb-2">From the makers of CommissionCalc</p>
@@ -23,13 +28,27 @@ const copy = COPY[audience];
     </div>
   </aside>
 ) : (
-  <aside aria-label="RealtyCopilot" class="mt-10 p-6 bg-indigo-50 dark:bg-indigo-950 border border-indigo-200 dark:border-indigo-800 rounded-2xl text-center">
-    <p class="text-xs text-indigo-600 dark:text-indigo-300 uppercase tracking-wide font-semibold mb-2">Our free app</p>
-    <p class="text-xl font-bold text-gray-900 dark:text-gray-100 mb-2">{copy.h}</p>
-    <p class="text-gray-700 dark:text-gray-300 max-w-xl mx-auto mb-4">{copy.p}</p>
-    <ol class="flex flex-wrap justify-center gap-x-6 gap-y-1 text-sm font-medium text-gray-800 dark:text-gray-200 mb-5 list-none p-0">
-      <li>1. Snap the rooms</li><li>2. Say a few words</li><li>3. Share the link</li>
-    </ol>
-    <a href={href} target="_blank" rel="noopener" class="inline-block bg-indigo-700 hover:bg-indigo-800 text-white font-bold px-6 py-3 rounded-xl transition-colors">{copy.cta} →</a>
+  <aside aria-label="RealtyCopilot" data-copilot="card" data-copilot-source={source} class="mt-10 p-6 bg-indigo-50 dark:bg-indigo-950 border border-indigo-200 dark:border-indigo-800 rounded-2xl">
+    <div class="flex flex-col sm:flex-row items-center gap-6">
+      <a href={sampleHref} target="_blank" rel="noopener" class="shrink-0 text-center no-underline">
+        <img src="/images/realtycopilot/listing-page-phone.webp" width="150" height="267" loading="lazy" decoding="async"
+          alt="A sample RealtyCopilot listing page on a phone: a 3-bedroom home for sale with photos, price and an Ask about this home button"
+          class="rounded-2xl border border-indigo-200 dark:border-indigo-800 shadow-md mx-auto" />
+        <span class="block mt-2 text-xs text-gray-500 dark:text-gray-400">Sample page · demo photos made with AI</span>
+      </a>
+      <div class="text-center sm:text-left">
+        <p class="text-xs text-indigo-600 dark:text-indigo-300 uppercase tracking-wide font-semibold mb-2">Our app · free to start</p>
+        <p class="text-xl font-bold text-gray-900 dark:text-gray-100 mb-2">{heading}</p>
+        {hook && <p class="text-gray-900 dark:text-gray-100 font-medium mb-2">{hook}</p>}
+        <p class="text-gray-700 dark:text-gray-300 mb-4">{copy.p}</p>
+        <ol class="flex flex-wrap justify-center sm:justify-start gap-x-5 gap-y-1 text-sm font-medium text-gray-800 dark:text-gray-200 mb-5 list-none p-0">
+          <li>1. Snap the rooms</li><li>2. Say a few words</li><li>3. Share the link</li>
+        </ol>
+        <div class="flex flex-wrap items-center justify-center sm:justify-start gap-x-5 gap-y-3">
+          <a href={href} target="_blank" rel="noopener" class="inline-block bg-indigo-700 hover:bg-indigo-800 text-white font-bold px-6 py-3 rounded-xl transition-colors">{copy.cta}&nbsp;→</a>
+          <a href={sampleHref} target="_blank" rel="noopener" class="text-indigo-700 dark:text-indigo-300 font-semibold underline underline-offset-2 hover:text-indigo-900 dark:hover:text-indigo-100">See a sample page</a>
+        </div>
+      </div>
+    </div>
   </aside>
 )}
