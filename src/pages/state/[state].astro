@@ -155,7 +155,8 @@ const faqSchema = JSON.stringify({
       </div>
     </div>
 
-    <CopilotPromo source="state" audience="fsbo" />
+    <CopilotPromo source="state" audience="fsbo" place={stateName}
+      hook={`The listing side in ${stateName} averages ${pct(listingPct)}%: about ${fmt(listingSide)} on a ${fmt(medianPrice)} home. Sell it yourself and that share stays with you.`} />
 
     <div class="mt-4 mb-10 prose dark:prose-invert prose-lg max-w-none">
       <h2>Real Estate Commission Rates in {stateName} ({YEAR})</h2>
