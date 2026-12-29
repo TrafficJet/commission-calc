@@ -82,7 +82,7 @@ So the habit that satisfies California is a sound default anywhere: disclose edi
 
 ## How we handle it in RealtyCopilot
 
-We built the photo cleanup in [RealtyCopilot](https://realtycopilot.app/app/?utm_source=commission-calc&utm_medium=article&utm_campaign=ai-listing-photo-editing-rules) around this line.
+We built the photo cleanup in [RealtyCopilot](https://realtycopilot.app/app/?utm_source=commission-calc&utm_medium=article&utm_campaign=ai-listing-photo-editing-rules) around this line. You can check it on a [sample listing page](https://realtycopilot.app/l/sample-home-lhetr/): tap "See the original photo" under any picture. The home is not real; its photos were made for the demo.
 
 ![A bedroom before and after cleanup: the unmade bed with clothes on it becomes a made bed, the room itself is the same](/images/realtycopilot/photo-cleanup-before-after.jpg)
 

@@ -23,7 +23,7 @@ faq:
 
 **Disclosure:** RealtyCopilot, the app used in this guide, is made by the team behind CommissionCalc. [How this site is funded](/disclosure/).
 
-If you sell without a full-service agent, you still need something to send when a buyer says "tell me more". A link to a clean page with photos, facts and a way to reach you does that job better than ten photos in a text thread. This guide walks through making that page on your phone with [RealtyCopilot](https://realtycopilot.app/app/?utm_source=commission-calc&utm_medium=article&utm_campaign=listing-page-from-phone-fsbo), step by step.
+If you sell without a full-service agent, you still need something to send when a buyer says "tell me more". A link to a clean page with photos, facts and a way to reach you does that job better than ten photos in a text thread. This guide walks through making that page on your phone with [RealtyCopilot](https://realtycopilot.app/app/?utm_source=commission-calc&utm_medium=article&utm_campaign=listing-page-from-phone-fsbo), step by step. Here is what the finished page looks like: a [sample listing](https://realtycopilot.app/l/sample-home-lhetr/) (the home is not real, its photos were made for the demo).
 
 Before you start, it helps to know what going without an agent is worth to you. Our [FSBO vs agent calculator](/fsbo-vs-agent-calculator/) and the [seller net proceeds calculator](/seller-net/) show the numbers on your price.
 
