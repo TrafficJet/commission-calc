@@ -31,6 +31,8 @@ RealtyCopilot is a phone-first tool for real estate agents, small brokerages, fl
 
 It runs in the browser at [realtycopilot.app/app](https://realtycopilot.app/app/?utm_source=commission-calc&utm_medium=article&utm_campaign=realtycopilot-review). An Android app was sent to Google Play for review in December 2026.
 
+To see the result before you try it, open this [sample listing page](https://realtycopilot.app/l/sample-home-lhetr/). The home in it is not real: its photos were made for the demo, and every tidied photo shows its label and its original.
+
 ## How it works: three steps
 
 ![The three steps in RealtyCopilot: a grid of listing photos, a typed description of the home, and the screen that says the page is live](/images/realtycopilot/three-steps.jpg)
