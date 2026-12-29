@@ -123,6 +123,30 @@ import CopilotPromo from '../components/CopilotPromo.astro';
     gtag('config', GA_ID_SITE);
   </script>
   <script is:inline>
+    // RealtyCopilot cards: one copilot_view when a card is half on screen, one copilot_click per click on any link to realtycopilot.app.
+    (function() {
+      function send(name, box, extra) {
+        try {
+          var p = { page_path: location.pathname, placement: box ? box.getAttribute('data-copilot') : 'text_link', campaign: box ? box.getAttribute('data-copilot-source') : '' };
+          for (var k in (extra || {})) p[k] = extra[k];
+          window.dataLayer = window.dataLayer || [];
+          (function(){ window.dataLayer.push(arguments); })('event', name, p);
+        } catch (e) {}
+      }
+      document.addEventListener('click', function(e) {
+        var a = e.target && e.target.closest ? e.target.closest('a[href*="realtycopilot.app"]') : null;
+        if (!a) return;
+        send('copilot_click', a.closest('[data-copilot]'), { link_kind: a.getAttribute('href').indexOf('/l/') > -1 ? 'sample' : 'app' });
+      });
+      if ('IntersectionObserver' in window) {
+        var io = new IntersectionObserver(function(entries) {
+          entries.forEach(function(x) { if (x.isIntersecting) { io.unobserve(x.target); send('copilot_view', x.target); } });
+        }, { threshold: 0.5 });
+        document.querySelectorAll('[data-copilot]').forEach(function(el) { io.observe(el); });
+      }
+    })();
+  </script>
+  <script is:inline>
     (function() {
       var btn = document.getElementById('theme-toggle');
       var sun = document.getElementById('icon-sun');
