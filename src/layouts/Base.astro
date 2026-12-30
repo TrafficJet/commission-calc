@@ -127,7 +127,7 @@ import CopilotPromo from '../components/CopilotPromo.astro';
     (function() {
       function send(name, box, extra) {
         try {
-          var p = { page_path: location.pathname, placement: box ? box.getAttribute('data-copilot') : 'text_link', campaign: box ? box.getAttribute('data-copilot-source') : '' };
+          var p = { page_path: location.pathname, placement: box ? box.getAttribute('data-copilot') : 'text_link', card_source: box ? box.getAttribute('data-copilot-source') : '' };      // not "campaign": Analytics keeps that word for traffic sources
           for (var k in (extra || {})) p[k] = extra[k];
           window.dataLayer = window.dataLayer || [];
           (function(){ window.dataLayer.push(arguments); })('event', name, p);
