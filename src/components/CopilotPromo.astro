@@ -6,7 +6,9 @@
 interface Props { variant?: 'band' | 'card'; source: string; audience?: 'owner' | 'agent' | 'fsbo'; place?: string; hook?: string; }
 const { variant = 'card', source, audience = 'owner', place, hook } = Astro.props;
 const utm = `utm_source=commission-calc&utm_medium=${variant}&utm_campaign=${source}`;
-const href = `https://realtycopilot.app/app/?${utm}`;
+// The button leads to the landing page, not straight into the app: most visitors here read on a computer, and the landing page
+// can send the app link to their phone. utm_content tells the landing page which wording to show (owner selling alone, or agent).
+const href = `https://realtycopilot.app/?${utm}&utm_content=${audience}`;
 const sampleHref = `https://realtycopilot.app/l/sample-home-lhetr/?${utm}`;
 const COPY = {
   agent: { h: 'New listing? Have its page ready before you leave the driveway.', p: 'Snap the rooms on your phone, say a few words, and RealtyCopilot builds the listing page with a link to send to clients. Your first 3 listings are free.', cta: 'Make a listing page — free' },
