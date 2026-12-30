@@ -136,7 +136,7 @@ import CopilotPromo from '../components/CopilotPromo.astro';
       document.addEventListener('click', function(e) {
         var a = e.target && e.target.closest ? e.target.closest('a[href*="realtycopilot.app"]') : null;
         if (!a) return;
-        send('copilot_click', a.closest('[data-copilot]'), { link_kind: a.getAttribute('href').indexOf('/l/') > -1 ? 'sample' : 'app' });
+        send('copilot_click', a.closest('[data-copilot]'), { link_kind: a.getAttribute('href').indexOf('/l/') > -1 ? 'sample' : a.getAttribute('href').indexOf('/app/') > -1 ? 'app' : 'landing' });
       });
       if ('IntersectionObserver' in window) {
         var io = new IntersectionObserver(function(entries) {
